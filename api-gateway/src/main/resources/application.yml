@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+      routes:
+        - id: ms-usuarios-auth
+          uri: lb://ms-usuarios
+          predicates:
+            - Path=/api/auth/**, /api/usuarios/**
+        - id: ms-catalogo-museos
+          uri: lb://ms-catalogo
+          predicates:
+            - Path=/api/museos/**, /api/catalogo/**, /api/pedidos/**, /api/boletas/**, /api/notificaciones/**
+        - id: ms-productos
+          uri: lb://ms-productos
+          predicates:
+            - Path=/api/productos/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
